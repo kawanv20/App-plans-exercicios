@@ -28,6 +28,15 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 
 **FitPlan** (`artifacts/fitplan`) — personal fitness tracking app for Kawan and his brother.
 
+### Exercise Images
+- Local anatomical GIFs in `artifacts/fitplan/public/exercises/`: agachamento.gif, panturrilha.gif, puxada-frontal.webp, remada-curvada.jpg, desenvolvimento.jpg, triceps-corda.avif
+- Color-coded cards by muscle group for exercises without GIFs (red=Peito, blue=Costas, green=Pernas, amber=Ombros, purple=Bíceps, orange=Tríceps)
+
+### Clickable Workout Days
+- `GET /api/perfis/:id/hoje?diaId=N` — returns exercises for a specific workout day (or auto-picks today's if omitted)
+- `WorkoutDayCard` in `perfil-home.tsx` — navigates to `/perfil/:id/treino?dia=:treinoDiaId`
+- `treino-hoje.tsx` reads `?dia=` from URL, shows "Treino Selecionado" vs "Treino de Hoje" accordingly
+
 ### Design
 - Dark blue theme (`hsl(222,40%,5%)` background)
 - Primary: blue `#3b82f6` / blue-600 `#2563eb`

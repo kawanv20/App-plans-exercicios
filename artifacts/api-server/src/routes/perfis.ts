@@ -8,41 +8,46 @@ import { eq, and, desc, sql } from "drizzle-orm";
 
 const router = Router();
 
-// ─── Exercise image library ───────────────────────────────────────
+// ─── Exercise image library (anatomical diagram style) ────────────
 const IMGS: Record<string, string> = {
-  "Supino reto": "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=600&q=80",
-  "Supino inclinado": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80",
-  "Supino declinado": "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=600&q=80",
-  "Crucifixo": "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&q=80",
-  "Crossover": "https://images.unsplash.com/photo-1597452485669-2c7bb5fef90d?w=600&q=80",
-  "Puxada frontal": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&q=80",
-  "Remada curvada": "https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=600&q=80",
-  "Remada unilateral": "https://images.unsplash.com/photo-1550345332-09e3ac987658?w=600&q=80",
-  "Remada máquina": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&q=80",
-  "Puxada fechada": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=600&q=80",
-  "Desenvolvimento": "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=600&q=80",
-  "Elevação lateral": "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=600&q=80",
-  "Elevação frontal": "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=600&q=80",
-  "Encolhimento": "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=600&q=80",
-  "Crucifixo inverso": "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=600&q=80",
-  "Agachamento": "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=600&q=80",
-  "Leg press": "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=600&q=80",
-  "Cadeira extensora": "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=600&q=80",
-  "Mesa flexora": "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=600&q=80",
-  "Panturrilha": "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=600&q=80",
-  "Avanço": "https://images.unsplash.com/photo-1434608519344-49d77a699e1d?w=600&q=80",
-  "Rosca direta": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80",
-  "Rosca alternada": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80",
-  "Rosca martelo": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80",
-  "Rosca concentrada": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=80",
-  "Tríceps corda": "https://images.unsplash.com/photo-1571019613914-85f342c6a11e?w=600&q=80",
-  "Tríceps testa": "https://images.unsplash.com/photo-1571019613914-85f342c6a11e?w=600&q=80",
-  "Tríceps máquina": "https://images.unsplash.com/photo-1571019613914-85f342c6a11e?w=600&q=80",
-  "Tríceps francês": "https://images.unsplash.com/photo-1571019613914-85f342c6a11e?w=600&q=80",
-  "Flexão": "https://images.unsplash.com/photo-1571019613914-85f342c6a11e?w=600&q=80",
+  // Local anatomical images (uploaded by user)
+  "Agachamento":      "/exercises/agachamento.gif",
+  "Leg press":        "/exercises/agachamento.gif",
+  "Avanço":           "/exercises/agachamento.gif",
+  "Panturrilha":      "/exercises/panturrilha.gif",
+  "Puxada frontal":   "/exercises/puxada-frontal.webp",
+  "Puxada fechada":   "/exercises/puxada-frontal.webp",
+  "Remada curvada":   "/exercises/remada-curvada.jpg",
+  "Remada máquina":   "/exercises/remada-curvada.jpg",
+  "Desenvolvimento":  "/exercises/desenvolvimento.jpg",
+  "Tríceps corda":    "/exercises/triceps-corda.avif",
+
+  // Anatomical muscle SVG diagrams (wger.de — muscle-N = body part SVG)
+  // muscle-3=peito, muscle-7=costas, muscle-2=ombro, muscle-15=deltóide posterior
+  // muscle-1=bíceps, muscle-4=tríceps, muscle-9=quadríceps, muscle-10=posterior, muscle-16=trapézio
+  "Supino reto":        "/exercises/muscles/muscle-3.svg",
+  "Supino inclinado":   "/exercises/muscles/muscle-3.svg",
+  "Supino declinado":   "/exercises/muscles/muscle-3.svg",
+  "Crucifixo":          "/exercises/muscles/muscle-3.svg",
+  "Crossover":          "/exercises/muscles/muscle-3.svg",
+  "Flexão":             "/exercises/muscles/muscle-3.svg",
+  "Remada unilateral":  "/exercises/muscles/muscle-7.svg",
+  "Elevação lateral":   "/exercises/muscles/muscle-2.svg",
+  "Elevação frontal":   "/exercises/muscles/muscle-2.svg",
+  "Encolhimento":       "/exercises/muscles/muscle-16.svg",
+  "Crucifixo inverso":  "/exercises/muscles/muscle-15.svg",
+  "Cadeira extensora":  "/exercises/muscles/muscle-9.svg",
+  "Mesa flexora":       "/exercises/muscles/muscle-10.svg",
+  "Rosca direta":       "/exercises/muscles/muscle-1.svg",
+  "Rosca alternada":    "/exercises/muscles/muscle-1.svg",
+  "Rosca martelo":      "/exercises/muscles/muscle-1.svg",
+  "Rosca concentrada":  "/exercises/muscles/muscle-1.svg",
+  "Tríceps testa":      "/exercises/muscles/muscle-4.svg",
+  "Tríceps máquina":    "/exercises/muscles/muscle-4.svg",
+  "Tríceps francês":    "/exercises/muscles/muscle-4.svg",
 };
 function img(nome: string): string {
-  return IMGS[nome] ?? "https://images.unsplash.com/photo-1534258936925-c58bed479fcb?w=600&q=80";
+  return IMGS[nome] ?? "/exercises/agachamento.gif";
 }
 
 // ─── Pre-seeded workout plans ──────────────────────────────────────
@@ -197,33 +202,41 @@ router.get("/perfis/:id", async (req, res) => {
   res.json({ ...perfil, treinosDia });
 });
 
-// GET /api/perfis/:id/hoje
+// GET /api/perfis/:id/hoje?diaId=:treinoDiaId
 router.get("/perfis/:id/hoje", async (req, res) => {
   const perfilId = Number(req.params.id);
   const hoje = new Date().toISOString().split("T")[0];
+  const diaIdParam = req.query.diaId ? Number(req.query.diaId) : null;
 
   const dias = await db.select().from(treinosDiaTable).where(eq(treinosDiaTable.perfilId, perfilId)).orderBy(treinosDiaTable.ordem);
   if (dias.length === 0) return res.json({ treinoDia: null, exercicios: [], concluidos: [], jaFeitoHoje: false });
 
-  const ultimo = await db.select().from(treinosConcluidos)
-    .where(eq(treinosConcluidos.perfilId, perfilId))
-    .orderBy(desc(treinosConcluidos.id))
-    .limit(1);
+  let treinoSelecionado = dias[0];
+
+  if (diaIdParam) {
+    // Specific day requested (user clicked a workout)
+    treinoSelecionado = dias.find(d => d.id === diaIdParam) ?? dias[0];
+  } else {
+    const ultimo = await db.select().from(treinosConcluidos)
+      .where(eq(treinosConcluidos.perfilId, perfilId))
+      .orderBy(desc(treinosConcluidos.id))
+      .limit(1);
+
+    const treinoHojeCompleto = await db.select().from(treinosConcluidos)
+      .where(and(eq(treinosConcluidos.perfilId, perfilId), eq(treinosConcluidos.data, hoje)))
+      .limit(1);
+
+    if (treinoHojeCompleto.length > 0) {
+      treinoSelecionado = dias.find(d => d.id === treinoHojeCompleto[0].treinoDiaId) ?? dias[0];
+    } else if (ultimo.length > 0) {
+      const lastIdx = dias.findIndex(d => d.id === ultimo[0].treinoDiaId);
+      treinoSelecionado = dias[(lastIdx + 1) % dias.length];
+    }
+  }
 
   const treinoHojeCompleto = await db.select().from(treinosConcluidos)
     .where(and(eq(treinosConcluidos.perfilId, perfilId), eq(treinosConcluidos.data, hoje)))
     .limit(1);
-
-  let treinoSelecionado = dias[0];
-
-  if (treinoHojeCompleto.length > 0) {
-    const td = dias.find(d => d.id === treinoHojeCompleto[0].treinoDiaId) ?? dias[0];
-    treinoSelecionado = td;
-  } else if (ultimo.length > 0) {
-    const lastIdx = dias.findIndex(d => d.id === ultimo[0].treinoDiaId);
-    const nextIdx = (lastIdx + 1) % dias.length;
-    treinoSelecionado = dias[nextIdx];
-  }
 
   const exercicios = await db.select().from(exerciciosPlanTable)
     .where(eq(exerciciosPlanTable.treinoDiaId, treinoSelecionado.id))

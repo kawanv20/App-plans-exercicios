@@ -91,10 +91,16 @@ export function usePerfil(id: number) {
   });
 }
 
-export function useTreinoHoje(perfilId: number) {
+export const hojeKeyWithDia = (id: number, diaId?: number) =>
+  diaId ? ["hoje", id, diaId] : ["hoje", id];
+
+export function useTreinoHoje(perfilId: number, diaId?: number) {
+  const url = diaId
+    ? `/api/perfis/${perfilId}/hoje?diaId=${diaId}`
+    : `/api/perfis/${perfilId}/hoje`;
   return useQuery({
-    queryKey: hojeKey(perfilId),
-    queryFn: () => req<TreinoHoje>(`/api/perfis/${perfilId}/hoje`),
+    queryKey: hojeKeyWithDia(perfilId, diaId),
+    queryFn: () => req<TreinoHoje>(url),
     enabled: !!perfilId,
   });
 }
