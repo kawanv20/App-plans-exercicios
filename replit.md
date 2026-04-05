@@ -25,3 +25,23 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## FitPlan App
+
+**FitPlan** (`artifacts/fitplan`) — premium gym workout management web app for Brazilian personal trainers.
+
+### Features
+- Admin dashboard with student management, activity feed, search, and stats
+- Multi-workout rotation per student (Treino A/B/C) with star/activate/delete
+- AI workout generation (`POST /api/gerar-treino`) using GPT via Replit OpenAI integration
+- Student access via unique 6-char code at `/treino/:codigo` (no login required)
+- Exercise completion tracking (per-day)
+- Support/FAQ page at `/suporte`
+- Premium dark mode design (default)
+
+### Architecture
+- `artifacts/api-server` — Express 5 API on port 8080
+- `artifacts/fitplan` — React + Vite frontend
+- `lib/api-spec/openapi.yaml` — API contract (run codegen after changes)
+- `lib/db/src/schema/fitplan.ts` — DB schema (alunos, treinos, exercicios, conclusoes)
+- AI integration: `@workspace/integrations-openai-ai-server` (env vars auto-set by Replit)

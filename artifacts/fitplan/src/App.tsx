@@ -7,6 +7,7 @@ import AdminDashboard from "@/pages/admin-dashboard";
 import NovoAluno from "@/pages/novo-aluno";
 import DetalheAluno from "@/pages/detalhe-aluno";
 import TreinoAluno from "@/pages/treino-aluno";
+import Suporte from "@/pages/suporte";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/treino/:codigo">
         {(params) => <TreinoAluno codigo={params.codigo} />}
       </Route>
+      <Route path="/suporte" component={Suporte} />
       <Route component={NotFound} />
     </Switch>
   );
