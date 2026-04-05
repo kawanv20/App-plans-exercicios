@@ -1,17 +1,17 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useBuscarAlunoPorCodigo,
   useConcluirExercicio,
   useDesconcluirExercicio,
   getBuscarAlunoPorCodigoQueryKey,
+  type TreinoComExercicios,
 } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dumbbell, CheckCircle2, Circle, Trophy } from "lucide-react";
+import { Dumbbell, CheckCircle2, Circle, Trophy, Youtube, ChevronRight, ChevronLeft, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-interface Props {
-  codigo: string;
-}
+interface Props { codigo: string; }
 
 export default function TreinoAluno({ codigo }: Props) {
   const queryClient = useQueryClient();
@@ -23,6 +23,13 @@ export default function TreinoAluno({ codigo }: Props) {
 
   const concluir = useConcluirExercicio();
   const desconcluir = useDesconcluirExercicio();
+
+  // Selecionar treino: preferir o ativo, ou o primeiro
+  const treinos = aluno?.treinos ?? [];
+  const treinoAtivo = treinos.find(t => t.ativo) ?? treinos[0];
+  const [treinoSelecionado, setTreinoSelecionado] = useState<TreinoComExercicios | null>(null);
+
+  const treino = treinoSelecionado ?? treinoAtivo ?? null;
 
   async function toggleExercicio(id: number, concluidoHoje: boolean) {
     try {
@@ -38,7 +45,6 @@ export default function TreinoAluno({ codigo }: Props) {
     }
   }
 
-  const treino = aluno?.treino;
   const totalExercicios = treino?.exercicios?.length ?? 0;
   const concluidos = treino?.exercicios?.filter(ex => ex.concluidoHoje).length ?? 0;
   const tudo = totalExercicios > 0 && concluidos === totalExercicios;
@@ -82,24 +88,45 @@ export default function TreinoAluno({ codigo }: Props) {
       </header>
 
       <div className="flex-1 px-4 py-6 max-w-lg mx-auto w-full">
-        <div className="mb-6">
+        <div className="mb-5">
           <p className="text-sm text-muted-foreground uppercase tracking-wider">Ola,</p>
           <h1 className="text-3xl font-display font-bold uppercase tracking-tight">{aluno.nome}</h1>
-          {treino && (
-            <p className="text-muted-foreground mt-1">{treino.nome}</p>
-          )}
         </div>
+
+        {treinos.length > 1 && (
+          <div className="mb-5">
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Escolher treino</p>
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {treinos.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => setTreinoSelecionado(t)}
+                  className={`flex-shrink-0 px-3 py-2 rounded-lg border text-sm font-medium transition-all ${
+                    (treinoSelecionado?.id ?? treinoAtivo?.id) === t.id
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card border-border text-foreground hover:border-primary/50"
+                  }`}
+                  data-testid={`tab-treino-${t.id}`}
+                >
+                  {t.nome}
+                  {t.ativo && <span className="ml-1 text-xs opacity-70">(ativo)</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {treino && totalExercicios > 0 && (
           <>
-            <div className="mb-6">
+            <div className="mb-5">
+              <p className="font-medium text-base mb-3">{treino.nome}</p>
               <div className="flex justify-between text-sm mb-2">
                 <span className="text-muted-foreground">{concluidos} de {totalExercicios} exercicios</span>
                 <span className="font-medium text-primary">{progresso}%</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-2">
+              <div className="w-full bg-muted rounded-full h-2.5">
                 <div
-                  className="bg-primary h-2 rounded-full transition-all duration-500"
+                  className="bg-primary h-2.5 rounded-full transition-all duration-500"
                   style={{ width: `${progresso}%` }}
                   data-testid="barra-progresso"
                 />
@@ -107,47 +134,66 @@ export default function TreinoAluno({ codigo }: Props) {
             </div>
 
             {tudo && (
-              <div className="mb-6 bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex items-center gap-3" data-testid="msg-concluido">
-                <Trophy className="w-6 h-6 text-green-500 flex-shrink-0" />
+              <div className="mb-5 bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800 rounded-xl p-4 flex items-center gap-3" data-testid="msg-concluido">
+                <Trophy className="w-7 h-7 text-green-500 flex-shrink-0" />
                 <div>
                   <p className="font-bold text-green-700 dark:text-green-400">Treino completo!</p>
-                  <p className="text-sm text-green-600 dark:text-green-500">Excelente trabalho hoje.</p>
+                  <p className="text-sm text-green-600 dark:text-green-500">Excelente trabalho hoje, {aluno.nome.split(" ")[0]}!</p>
                 </div>
               </div>
             )}
 
             <div className="space-y-3">
               {treino.exercicios.map((ex) => (
-                <button
-                  key={ex.id}
-                  onClick={() => toggleExercicio(ex.id, ex.concluidoHoje)}
-                  disabled={concluir.isPending || desconcluir.isPending}
-                  className={`w-full text-left flex items-center gap-4 p-4 rounded-lg border transition-all active:scale-[0.98] ${
-                    ex.concluidoHoje
-                      ? "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800"
-                      : "bg-card border-border hover:border-primary/50"
-                  }`}
-                  data-testid={`btn-exercicio-${ex.id}`}
-                >
-                  {ex.concluidoHoje ? (
-                    <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />
-                  ) : (
-                    <Circle className="w-6 h-6 text-muted-foreground flex-shrink-0" />
+                <div key={ex.id} className={`rounded-xl border transition-all ${ex.concluidoHoje ? "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-800" : "bg-card border-border"}`} data-testid={`exercicio-${ex.id}`}>
+                  <button
+                    onClick={() => toggleExercicio(ex.id, ex.concluidoHoje)}
+                    disabled={concluir.isPending || desconcluir.isPending}
+                    className="w-full text-left flex items-center gap-4 p-4 active:scale-[0.98] transition-transform"
+                    data-testid={`btn-exercicio-${ex.id}`}
+                  >
+                    {ex.concluidoHoje ? (
+                      <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />
+                    ) : (
+                      <Circle className="w-6 h-6 text-muted-foreground flex-shrink-0" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className={`font-semibold leading-tight ${ex.concluidoHoje ? "line-through text-muted-foreground" : ""}`}>
+                        {ex.nome}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-0.5">
+                        {ex.series} series x {ex.repeticoes} reps{ex.carga ? ` — ${ex.carga}` : ""}
+                      </p>
+                    </div>
+                    <span className={`text-xs font-mono px-2 py-1 rounded font-bold flex-shrink-0 ${ex.concluidoHoje ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300" : "bg-muted text-muted-foreground"}`}>
+                      {ex.ordem}
+                    </span>
+                  </button>
+
+                  {(ex.observacao || ex.videoUrl) && (
+                    <div className="px-4 pb-3 flex items-center gap-3 border-t border-current/5 mt-0 pt-2">
+                      {ex.observacao && (
+                        <div className="flex items-start gap-1.5 text-xs text-muted-foreground flex-1">
+                          <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                          <span>{ex.observacao}</span>
+                        </div>
+                      )}
+                      {ex.videoUrl && (
+                        <a
+                          href={ex.videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-xs text-red-500 hover:text-red-600 font-medium flex-shrink-0"
+                          onClick={e => e.stopPropagation()}
+                          data-testid={`video-link-${ex.id}`}
+                        >
+                          <Youtube className="w-4 h-4" />
+                          Ver video
+                        </a>
+                      )}
+                    </div>
                   )}
-                  <div className="flex-1 min-w-0">
-                    <p className={`font-semibold leading-tight ${ex.concluidoHoje ? "line-through text-muted-foreground" : ""}`}>
-                      {ex.nome}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {ex.series} series x {ex.repeticoes} reps
-                    </p>
-                  </div>
-                  <span className={`text-xs font-mono px-2 py-1 rounded font-bold flex-shrink-0 ${
-                    ex.concluidoHoje ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300" : "bg-muted text-muted-foreground"
-                  }`}>
-                    {ex.ordem}
-                  </span>
-                </button>
+                </div>
               ))}
             </div>
           </>

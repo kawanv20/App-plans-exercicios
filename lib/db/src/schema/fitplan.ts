@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, date, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, date, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -6,6 +6,7 @@ export const alunosTable = pgTable("alunos", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
   objetivo: text("objetivo").notNull(),
+  observacoes: text("observacoes"),
   codigo: text("codigo").notNull().unique(),
   criadoEm: timestamp("criado_em").notNull().defaultNow(),
 });
@@ -14,6 +15,7 @@ export const treinosTable = pgTable("treinos", {
   id: serial("id").primaryKey(),
   alunoId: integer("aluno_id").notNull().references(() => alunosTable.id, { onDelete: "cascade" }),
   nome: text("nome").notNull(),
+  ativo: boolean("ativo").notNull().default(false),
   criadoEm: timestamp("criado_em").notNull().defaultNow(),
 });
 
@@ -23,6 +25,9 @@ export const exerciciosTable = pgTable("exercicios", {
   nome: text("nome").notNull(),
   series: text("series").notNull(),
   repeticoes: text("repeticoes").notNull(),
+  carga: text("carga"),
+  observacao: text("observacao"),
+  videoUrl: text("video_url"),
   ordem: integer("ordem").notNull().default(0),
 });
 

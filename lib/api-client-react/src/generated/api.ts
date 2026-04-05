@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * FitPlan — Gestão de Treinos para Academias
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -18,7 +18,7 @@ import type {
 
 import type {
   Aluno,
-  AlunoComTreino,
+  AlunoComTreinos,
   AtualizarTreinoBody,
   CriarAlunoBody,
   CriarTreinoBody,
@@ -272,7 +272,7 @@ export const useCriarAluno = <
 };
 
 /**
- * @summary Buscar aluno por ID
+ * @summary Buscar aluno por ID com todos os treinos
  */
 export const getBuscarAlunoUrl = (id: number) => {
   return `/api/alunos/${id}`;
@@ -281,8 +281,8 @@ export const getBuscarAlunoUrl = (id: number) => {
 export const buscarAluno = async (
   id: number,
   options?: RequestInit,
-): Promise<AlunoComTreino> => {
-  return customFetch<AlunoComTreino>(getBuscarAlunoUrl(id), {
+): Promise<AlunoComTreinos> => {
+  return customFetch<AlunoComTreinos>(getBuscarAlunoUrl(id), {
     ...options,
     method: "GET",
   });
@@ -332,7 +332,7 @@ export type BuscarAlunoQueryResult = NonNullable<
 export type BuscarAlunoQueryError = ErrorType<void>;
 
 /**
- * @summary Buscar aluno por ID
+ * @summary Buscar aluno por ID com todos os treinos
  */
 
 export function useBuscarAluno<
@@ -368,8 +368,8 @@ export const getBuscarAlunoPorCodigoUrl = (codigo: string) => {
 export const buscarAlunoPorCodigo = async (
   codigo: string,
   options?: RequestInit,
-): Promise<AlunoComTreino> => {
-  return customFetch<AlunoComTreino>(getBuscarAlunoPorCodigoUrl(codigo), {
+): Promise<AlunoComTreinos> => {
+  return customFetch<AlunoComTreinos>(getBuscarAlunoPorCodigoUrl(codigo), {
     ...options,
     method: "GET",
   });
@@ -708,6 +708,174 @@ export const useAtualizarTreino = <
 };
 
 /**
+ * @summary Deletar treino
+ */
+export const getDeletarTreinoUrl = (id: number) => {
+  return `/api/treinos/${id}`;
+};
+
+export const deletarTreino = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeletarTreinoUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletarTreinoMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletarTreino>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletarTreino>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deletarTreino"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletarTreino>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deletarTreino(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletarTreinoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletarTreino>>
+>;
+
+export type DeletarTreinoMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Deletar treino
+ */
+export const useDeletarTreino = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletarTreino>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletarTreino>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletarTreinoMutationOptions(options));
+};
+
+/**
+ * @summary Definir treino como ativo para o aluno
+ */
+export const getAtivarTreinoUrl = (id: number) => {
+  return `/api/treinos/${id}/ativar`;
+};
+
+export const ativarTreino = async (
+  id: number,
+  options?: RequestInit,
+): Promise<TreinoComExercicios> => {
+  return customFetch<TreinoComExercicios>(getAtivarTreinoUrl(id), {
+    ...options,
+    method: "PUT",
+  });
+};
+
+export const getAtivarTreinoMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ativarTreino>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ativarTreino>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["ativarTreino"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ativarTreino>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return ativarTreino(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AtivarTreinoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof ativarTreino>>
+>;
+
+export type AtivarTreinoMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Definir treino como ativo para o aluno
+ */
+export const useAtivarTreino = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ativarTreino>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof ativarTreino>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getAtivarTreinoMutationOptions(options));
+};
+
+/**
  * @summary Marcar exercício como concluído hoje
  */
 export const getConcluirExercicioUrl = (id: number) => {
@@ -876,7 +1044,7 @@ export const useDesconcluirExercicio = <
 };
 
 /**
- * @summary Estatísticas da academia (total alunos, treinos criados)
+ * @summary Estatísticas da academia
  */
 export const getBuscarStatsUrl = () => {
   return `/api/stats`;
@@ -925,7 +1093,7 @@ export type BuscarStatsQueryResult = NonNullable<
 export type BuscarStatsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Estatísticas da academia (total alunos, treinos criados)
+ * @summary Estatísticas da academia
  */
 
 export function useBuscarStats<

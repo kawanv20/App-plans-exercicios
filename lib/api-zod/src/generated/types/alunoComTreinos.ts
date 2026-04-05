@@ -3,11 +3,11 @@
  * Do not edit manually.
  * Api
  * FitPlan — Gestão de Treinos para Academias
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { Aluno } from "./aluno";
 import type { TreinoComExercicios } from "./treinoComExercicios";
 
-export type AlunoComTreino = Aluno & {
-  treino?: TreinoComExercicios;
+export type AlunoComTreinos = Aluno & {
+  treinos: TreinoComExercicios[];
 };

@@ -3,11 +3,12 @@
  * Do not edit manually.
  * Api
  * FitPlan — Gestão de Treinos para Academias
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from "./aluno";
-export * from "./alunoComTreino";
+export * from "./alunoAtividade";
+export * from "./alunoComTreinos";
 export * from "./atualizarTreinoBody";
 export * from "./criarAlunoBody";
 export * from "./criarTreinoBody";

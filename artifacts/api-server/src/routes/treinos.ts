@@ -26,6 +26,7 @@ async function getTreinoComExercicios(treinoId: number, today: string) {
     id: treino.id,
     alunoId: treino.alunoId,
     nome: treino.nome,
+    ativo: treino.ativo,
     criadoEm: treino.criadoEm.toISOString(),
     exercicios: exercicios
       .sort((a, b) => a.ordem - b.ordem)
@@ -35,6 +36,9 @@ async function getTreinoComExercicios(treinoId: number, today: string) {
         nome: ex.nome,
         series: ex.series,
         repeticoes: ex.repeticoes,
+        carga: ex.carga ?? null,
+        observacao: ex.observacao ?? null,
+        videoUrl: ex.videoUrl ?? null,
         ordem: ex.ordem,
         concluidoHoje: conclusoesIds.has(ex.id),
       })),
@@ -43,9 +47,14 @@ async function getTreinoComExercicios(treinoId: number, today: string) {
 
 router.post("/treinos", async (req, res) => {
   const body = CriarTreinoBody.parse(req.body);
+
+  const existingTreinos = await db.select().from(treinosTable).where(eq(treinosTable.alunoId, body.alunoId));
+  const primeiroTreino = existingTreinos.length === 0;
+
   const [treino] = await db.insert(treinosTable).values({
     alunoId: body.alunoId,
     nome: body.nome,
+    ativo: primeiroTreino,
   }).returning();
 
   if (body.exercicios.length > 0) {
@@ -55,6 +64,9 @@ router.post("/treinos", async (req, res) => {
         nome: ex.nome,
         series: ex.series,
         repeticoes: ex.repeticoes,
+        carga: ex.carga ?? null,
+        observacao: ex.observacao ?? null,
+        videoUrl: ex.videoUrl ?? null,
         ordem: ex.ordem,
       }))
     );
@@ -76,6 +88,20 @@ router.get("/treinos/:id", async (req, res) => {
   res.json(result);
 });
 
+router.put("/treinos/:id/ativar", async (req, res) => {
+  const id = Number(req.params.id);
+  if (isNaN(id)) { res.status(400).json({ error: "ID inválido" }); return; }
+  const [treino] = await db.select().from(treinosTable).where(eq(treinosTable.id, id));
+  if (!treino) { res.status(404).json({ error: "Treino não encontrado" }); return; }
+
+  await db.update(treinosTable).set({ ativo: false }).where(eq(treinosTable.alunoId, treino.alunoId));
+  await db.update(treinosTable).set({ ativo: true }).where(eq(treinosTable.id, id));
+
+  const today = new Date().toISOString().split("T")[0];
+  const result = await getTreinoComExercicios(id, today);
+  res.json(result);
+});
+
 router.put("/treinos/:id", async (req, res) => {
   const { id } = AtualizarTreinoParams.parse({ id: Number(req.params.id) });
   const body = AtualizarTreinoBody.parse(req.body);
@@ -90,6 +116,9 @@ router.put("/treinos/:id", async (req, res) => {
         nome: ex.nome,
         series: ex.series,
         repeticoes: ex.repeticoes,
+        carga: ex.carga ?? null,
+        observacao: ex.observacao ?? null,
+        videoUrl: ex.videoUrl ?? null,
         ordem: ex.ordem,
       }))
     );
@@ -98,6 +127,13 @@ router.put("/treinos/:id", async (req, res) => {
   const today = new Date().toISOString().split("T")[0];
   const result = await getTreinoComExercicios(id, today);
   res.json(result);
+});
+
+router.delete("/treinos/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (isNaN(id)) { res.status(400).json({ error: "ID inválido" }); return; }
+  await db.delete(treinosTable).where(eq(treinosTable.id, id));
+  res.status(204).send();
 });
 
 router.post("/exercicios/:id/concluir", async (req, res) => {
@@ -112,7 +148,7 @@ router.post("/exercicios/:id/concluir", async (req, res) => {
   }
 
   const [ex] = await db.select().from(exerciciosTable).where(eq(exerciciosTable.id, id));
-  res.json({ ...ex, concluidoHoje: true });
+  res.json({ ...ex, carga: ex.carga ?? null, observacao: ex.observacao ?? null, videoUrl: ex.videoUrl ?? null, concluidoHoje: true });
 });
 
 router.post("/exercicios/:id/desconcluir", async (req, res) => {
@@ -123,7 +159,7 @@ router.post("/exercicios/:id/desconcluir", async (req, res) => {
     .where(sql`${conclusoesTable.exercicioId} = ${id} AND ${conclusoesTable.data} = ${today}`);
 
   const [ex] = await db.select().from(exerciciosTable).where(eq(exerciciosTable.id, id));
-  res.json({ ...ex, concluidoHoje: false });
+  res.json({ ...ex, carga: ex.carga ?? null, observacao: ex.observacao ?? null, videoUrl: ex.videoUrl ?? null, concluidoHoje: false });
 });
 
 export default router;

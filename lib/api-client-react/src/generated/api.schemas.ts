@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * FitPlan — Gestão de Treinos para Academias
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -13,6 +13,7 @@ export interface Aluno {
   id: number;
   nome: string;
   objetivo: string;
+  observacoes?: string | null;
   codigo: string;
   criadoEm: string;
 }
@@ -23,6 +24,9 @@ export interface Exercicio {
   nome: string;
   series: string;
   repeticoes: string;
+  carga?: string | null;
+  observacao?: string | null;
+  videoUrl?: string | null;
   ordem: number;
   concluidoHoje: boolean;
 }
@@ -31,23 +35,28 @@ export interface TreinoComExercicios {
   id: number;
   alunoId: number;
   nome: string;
+  ativo: boolean;
   exercicios: Exercicio[];
   criadoEm: string;
 }
 
-export type AlunoComTreino = Aluno & {
-  treino?: TreinoComExercicios;
+export type AlunoComTreinos = Aluno & {
+  treinos: TreinoComExercicios[];
 };
 
 export interface CriarAlunoBody {
   nome: string;
   objetivo: string;
+  observacoes?: string | null;
 }
 
 export interface ExercicioInput {
   nome: string;
   series: string;
   repeticoes: string;
+  carga?: string | null;
+  observacao?: string | null;
+  videoUrl?: string | null;
   ordem: number;
 }
 
@@ -62,8 +71,16 @@ export interface AtualizarTreinoBody {
   exercicios: ExercicioInput[];
 }
 
+export interface AlunoAtividade {
+  id: number;
+  nome: string;
+  codigo: string;
+  exerciciosConcluidos: number;
+}
+
 export interface Stats {
   totalAlunos: number;
   totalTreinos: number;
   exerciciosConcluidos: number;
+  alunosQueTrainaramHoje: AlunoAtividade[];
 }

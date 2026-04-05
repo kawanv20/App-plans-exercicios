@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: FitPlan — Gestão de Treinos para Academias
 servers:
   - url: /api
@@ -64,7 +64,7 @@ paths:
     get:
       operationId: buscarAluno
       tags: [alunos]
-      summary: Buscar aluno por ID
+      summary: Buscar aluno por ID com todos os treinos
       parameters:
         - name: id
           in: path
@@ -73,11 +73,11 @@ paths:
             type: integer
       responses:
         "200":
-          description: Aluno encontrado
+          description: Aluno com treinos
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlunoComTreino"
+                $ref: "#/components/schemas/AlunoComTreinos"
         "404":
           description: Aluno não encontrado
 
@@ -94,11 +94,11 @@ paths:
             type: string
       responses:
         "200":
-          description: Aluno com treino
+          description: Aluno com treinos
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AlunoComTreino"
+                $ref: "#/components/schemas/AlunoComTreinos"
         "404":
           description: Código inválido
 
@@ -162,6 +162,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TreinoComExercicios"
+    delete:
+      operationId: deletarTreino
+      tags: [treinos]
+      summary: Deletar treino
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Treino deletado
+
+  /treinos/{id}/ativar:
+    put:
+      operationId: ativarTreino
+      tags: [treinos]
+      summary: Definir treino como ativo para o aluno
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Treino ativado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreinoComExercicios"
 
   /exercicios/{id}/concluir:
     post:
@@ -205,7 +237,7 @@ paths:
     get:
       operationId: buscarStats
       tags: [alunos]
-      summary: Estatísticas da academia (total alunos, treinos criados)
+      summary: Estatísticas da academia
       responses:
         "200":
           description: Estatísticas
@@ -233,6 +265,9 @@ components:
           type: string
         objetivo:
           type: string
+        observacoes:
+          type: string
+          nullable: true
         codigo:
           type: string
         criadoEm:
@@ -245,13 +280,17 @@ components:
         - codigo
         - criadoEm
 
-    AlunoComTreino:
+    AlunoComTreinos:
       allOf:
         - $ref: "#/components/schemas/Aluno"
         - type: object
           properties:
-            treino:
-              $ref: "#/components/schemas/TreinoComExercicios"
+            treinos:
+              type: array
+              items:
+                $ref: "#/components/schemas/TreinoComExercicios"
+          required:
+            - treinos
 
     CriarAlunoBody:
       type: object
@@ -260,6 +299,9 @@ components:
           type: string
         objetivo:
           type: string
+        observacoes:
+          type: string
+          nullable: true
       required:
         - nome
         - objetivo
@@ -277,6 +319,15 @@ components:
           type: string
         repeticoes:
           type: string
+        carga:
+          type: string
+          nullable: true
+        observacao:
+          type: string
+          nullable: true
+        videoUrl:
+          type: string
+          nullable: true
         ordem:
           type: integer
         concluidoHoje:
@@ -299,6 +350,8 @@ components:
           type: integer
         nome:
           type: string
+        ativo:
+          type: boolean
         exercicios:
           type: array
           items:
@@ -310,6 +363,7 @@ components:
         - id
         - alunoId
         - nome
+        - ativo
         - exercicios
         - criadoEm
 
@@ -351,6 +405,15 @@ components:
           type: string
         repeticoes:
           type: string
+        carga:
+          type: string
+          nullable: true
+        observacao:
+          type: string
+          nullable: true
+        videoUrl:
+          type: string
+          nullable: true
         ordem:
           type: integer
       required:
@@ -358,6 +421,23 @@ components:
         - series
         - repeticoes
         - ordem
+
+    AlunoAtividade:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        codigo:
+          type: string
+        exerciciosConcluidos:
+          type: integer
+      required:
+        - id
+        - nome
+        - codigo
+        - exerciciosConcluidos
 
     Stats:
       type: object
@@ -368,7 +448,12 @@ components:
           type: integer
         exerciciosConcluidos:
           type: integer
+        alunosQueTrainaramHoje:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlunoAtividade"
       required:
         - totalAlunos
         - totalTreinos
         - exerciciosConcluidos
+        - alunosQueTrainaramHoje

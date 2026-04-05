@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * FitPlan — Gestão de Treinos para Academias
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -21,6 +21,7 @@ export const ListarAlunosResponseItem = zod.object({
   id: zod.number(),
   nome: zod.string(),
   objetivo: zod.string(),
+  observacoes: zod.string().nullish(),
   codigo: zod.string(),
   criadoEm: zod.coerce.date(),
 });
@@ -32,10 +33,11 @@ export const ListarAlunosResponse = zod.array(ListarAlunosResponseItem);
 export const CriarAlunoBody = zod.object({
   nome: zod.string(),
   objetivo: zod.string(),
+  observacoes: zod.string().nullish(),
 });
 
 /**
- * @summary Buscar aluno por ID
+ * @summary Buscar aluno por ID com todos os treinos
  */
 export const BuscarAlunoParams = zod.object({
   id: zod.coerce.number(),
@@ -46,16 +48,18 @@ export const BuscarAlunoResponse = zod
     id: zod.number(),
     nome: zod.string(),
     objetivo: zod.string(),
+    observacoes: zod.string().nullish(),
     codigo: zod.string(),
     criadoEm: zod.coerce.date(),
   })
   .and(
     zod.object({
-      treino: zod
-        .object({
+      treinos: zod.array(
+        zod.object({
           id: zod.number(),
           alunoId: zod.number(),
           nome: zod.string(),
+          ativo: zod.boolean(),
           exercicios: zod.array(
             zod.object({
               id: zod.number(),
@@ -63,13 +67,16 @@ export const BuscarAlunoResponse = zod
               nome: zod.string(),
               series: zod.string(),
               repeticoes: zod.string(),
+              carga: zod.string().nullish(),
+              observacao: zod.string().nullish(),
+              videoUrl: zod.string().nullish(),
               ordem: zod.number(),
               concluidoHoje: zod.boolean(),
             }),
           ),
           criadoEm: zod.coerce.date(),
-        })
-        .optional(),
+        }),
+      ),
     }),
   );
 
@@ -85,16 +92,18 @@ export const BuscarAlunoPorCodigoResponse = zod
     id: zod.number(),
     nome: zod.string(),
     objetivo: zod.string(),
+    observacoes: zod.string().nullish(),
     codigo: zod.string(),
     criadoEm: zod.coerce.date(),
   })
   .and(
     zod.object({
-      treino: zod
-        .object({
+      treinos: zod.array(
+        zod.object({
           id: zod.number(),
           alunoId: zod.number(),
           nome: zod.string(),
+          ativo: zod.boolean(),
           exercicios: zod.array(
             zod.object({
               id: zod.number(),
@@ -102,13 +111,16 @@ export const BuscarAlunoPorCodigoResponse = zod
               nome: zod.string(),
               series: zod.string(),
               repeticoes: zod.string(),
+              carga: zod.string().nullish(),
+              observacao: zod.string().nullish(),
+              videoUrl: zod.string().nullish(),
               ordem: zod.number(),
               concluidoHoje: zod.boolean(),
             }),
           ),
           criadoEm: zod.coerce.date(),
-        })
-        .optional(),
+        }),
+      ),
     }),
   );
 
@@ -123,6 +135,9 @@ export const CriarTreinoBody = zod.object({
       nome: zod.string(),
       series: zod.string(),
       repeticoes: zod.string(),
+      carga: zod.string().nullish(),
+      observacao: zod.string().nullish(),
+      videoUrl: zod.string().nullish(),
       ordem: zod.number(),
     }),
   ),
@@ -139,6 +154,7 @@ export const BuscarTreinoResponse = zod.object({
   id: zod.number(),
   alunoId: zod.number(),
   nome: zod.string(),
+  ativo: zod.boolean(),
   exercicios: zod.array(
     zod.object({
       id: zod.number(),
@@ -146,6 +162,9 @@ export const BuscarTreinoResponse = zod.object({
       nome: zod.string(),
       series: zod.string(),
       repeticoes: zod.string(),
+      carga: zod.string().nullish(),
+      observacao: zod.string().nullish(),
+      videoUrl: zod.string().nullish(),
       ordem: zod.number(),
       concluidoHoje: zod.boolean(),
     }),
@@ -167,6 +186,9 @@ export const AtualizarTreinoBody = zod.object({
       nome: zod.string(),
       series: zod.string(),
       repeticoes: zod.string(),
+      carga: zod.string().nullish(),
+      observacao: zod.string().nullish(),
+      videoUrl: zod.string().nullish(),
       ordem: zod.number(),
     }),
   ),
@@ -176,6 +198,7 @@ export const AtualizarTreinoResponse = zod.object({
   id: zod.number(),
   alunoId: zod.number(),
   nome: zod.string(),
+  ativo: zod.boolean(),
   exercicios: zod.array(
     zod.object({
       id: zod.number(),
@@ -183,6 +206,45 @@ export const AtualizarTreinoResponse = zod.object({
       nome: zod.string(),
       series: zod.string(),
       repeticoes: zod.string(),
+      carga: zod.string().nullish(),
+      observacao: zod.string().nullish(),
+      videoUrl: zod.string().nullish(),
+      ordem: zod.number(),
+      concluidoHoje: zod.boolean(),
+    }),
+  ),
+  criadoEm: zod.coerce.date(),
+});
+
+/**
+ * @summary Deletar treino
+ */
+export const DeletarTreinoParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Definir treino como ativo para o aluno
+ */
+export const AtivarTreinoParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AtivarTreinoResponse = zod.object({
+  id: zod.number(),
+  alunoId: zod.number(),
+  nome: zod.string(),
+  ativo: zod.boolean(),
+  exercicios: zod.array(
+    zod.object({
+      id: zod.number(),
+      treinoId: zod.number(),
+      nome: zod.string(),
+      series: zod.string(),
+      repeticoes: zod.string(),
+      carga: zod.string().nullish(),
+      observacao: zod.string().nullish(),
+      videoUrl: zod.string().nullish(),
       ordem: zod.number(),
       concluidoHoje: zod.boolean(),
     }),
@@ -203,6 +265,9 @@ export const ConcluirExercicioResponse = zod.object({
   nome: zod.string(),
   series: zod.string(),
   repeticoes: zod.string(),
+  carga: zod.string().nullish(),
+  observacao: zod.string().nullish(),
+  videoUrl: zod.string().nullish(),
   ordem: zod.number(),
   concluidoHoje: zod.boolean(),
 });
@@ -220,15 +285,26 @@ export const DesconcluirExercicioResponse = zod.object({
   nome: zod.string(),
   series: zod.string(),
   repeticoes: zod.string(),
+  carga: zod.string().nullish(),
+  observacao: zod.string().nullish(),
+  videoUrl: zod.string().nullish(),
   ordem: zod.number(),
   concluidoHoje: zod.boolean(),
 });
 
 /**
- * @summary Estatísticas da academia (total alunos, treinos criados)
+ * @summary Estatísticas da academia
  */
 export const BuscarStatsResponse = zod.object({
   totalAlunos: zod.number(),
   totalTreinos: zod.number(),
   exerciciosConcluidos: zod.number(),
+  alunosQueTrainaramHoje: zod.array(
+    zod.object({
+      id: zod.number(),
+      nome: zod.string(),
+      codigo: zod.string(),
+      exerciciosConcluidos: zod.number(),
+    }),
+  ),
 });
