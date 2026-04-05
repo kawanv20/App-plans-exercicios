@@ -3,20 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FitPlan — Gestão de Treinos para Academias
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: alunos
+    description: Gerenciamento de alunos
+  - name: treinos
+    description: Gerenciamento de treinos e exercícios
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +27,193 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /alunos:
+    get:
+      operationId: listarAlunos
+      tags: [alunos]
+      summary: Listar todos os alunos
+      responses:
+        "200":
+          description: Lista de alunos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Aluno"
+    post:
+      operationId: criarAluno
+      tags: [alunos]
+      summary: Cadastrar novo aluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarAlunoBody"
+      responses:
+        "201":
+          description: Aluno criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aluno"
+
+  /alunos/{id}:
+    get:
+      operationId: buscarAluno
+      tags: [alunos]
+      summary: Buscar aluno por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Aluno encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlunoComTreino"
+        "404":
+          description: Aluno não encontrado
+
+  /alunos/codigo/{codigo}:
+    get:
+      operationId: buscarAlunoPorCodigo
+      tags: [alunos]
+      summary: Buscar aluno pelo código de acesso (usado pelo aluno no celular)
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Aluno com treino
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlunoComTreino"
+        "404":
+          description: Código inválido
+
+  /treinos:
+    post:
+      operationId: criarTreino
+      tags: [treinos]
+      summary: Criar treino para um aluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CriarTreinoBody"
+      responses:
+        "201":
+          description: Treino criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreinoComExercicios"
+
+  /treinos/{id}:
+    get:
+      operationId: buscarTreino
+      tags: [treinos]
+      summary: Buscar treino por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Treino com exercícios
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreinoComExercicios"
+    put:
+      operationId: atualizarTreino
+      tags: [treinos]
+      summary: Atualizar treino (substituir exercícios)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizarTreinoBody"
+      responses:
+        "200":
+          description: Treino atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreinoComExercicios"
+
+  /exercicios/{id}/concluir:
+    post:
+      operationId: concluirExercicio
+      tags: [treinos]
+      summary: Marcar exercício como concluído hoje
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exercício marcado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercicio"
+
+  /exercicios/{id}/desconcluir:
+    post:
+      operationId: desconcluirExercicio
+      tags: [treinos]
+      summary: Desmarcar exercício
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exercício desmarcado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercicio"
+
+  /stats:
+    get:
+      operationId: buscarStats
+      tags: [alunos]
+      summary: Estatísticas da academia (total alunos, treinos criados)
+      responses:
+        "200":
+          description: Estatísticas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +224,151 @@ components:
       required:
         - status
 
+    Aluno:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        objetivo:
+          type: string
+        codigo:
+          type: string
+        criadoEm:
+          type: string
+          format: date-time
+      required:
+        - id
+        - nome
+        - objetivo
+        - codigo
+        - criadoEm
+
+    AlunoComTreino:
+      allOf:
+        - $ref: "#/components/schemas/Aluno"
+        - type: object
+          properties:
+            treino:
+              $ref: "#/components/schemas/TreinoComExercicios"
+
+    CriarAlunoBody:
+      type: object
+      properties:
+        nome:
+          type: string
+        objetivo:
+          type: string
+      required:
+        - nome
+        - objetivo
+
+    Exercicio:
+      type: object
+      properties:
+        id:
+          type: integer
+        treinoId:
+          type: integer
+        nome:
+          type: string
+        series:
+          type: string
+        repeticoes:
+          type: string
+        ordem:
+          type: integer
+        concluidoHoje:
+          type: boolean
+      required:
+        - id
+        - treinoId
+        - nome
+        - series
+        - repeticoes
+        - ordem
+        - concluidoHoje
+
+    TreinoComExercicios:
+      type: object
+      properties:
+        id:
+          type: integer
+        alunoId:
+          type: integer
+        nome:
+          type: string
+        exercicios:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercicio"
+        criadoEm:
+          type: string
+          format: date-time
+      required:
+        - id
+        - alunoId
+        - nome
+        - exercicios
+        - criadoEm
+
+    CriarTreinoBody:
+      type: object
+      properties:
+        alunoId:
+          type: integer
+        nome:
+          type: string
+        exercicios:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExercicioInput"
+      required:
+        - alunoId
+        - nome
+        - exercicios
+
+    AtualizarTreinoBody:
+      type: object
+      properties:
+        nome:
+          type: string
+        exercicios:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExercicioInput"
+      required:
+        - nome
+        - exercicios
+
+    ExercicioInput:
+      type: object
+      properties:
+        nome:
+          type: string
+        series:
+          type: string
+        repeticoes:
+          type: string
+        ordem:
+          type: integer
+      required:
+        - nome
+        - series
+        - repeticoes
+        - ordem
+
+    Stats:
+      type: object
+      properties:
+        totalAlunos:
+          type: integer
+        totalTreinos:
+          type: integer
+        exerciciosConcluidos:
+          type: integer
+      required:
+        - totalAlunos
+        - totalTreinos
+        - exerciciosConcluidos
