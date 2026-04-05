@@ -1,51 +1,68 @@
-import { pgTable, serial, text, integer, timestamp, date, boolean } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const alunosTable = pgTable("alunos", {
+export const perfisTable = pgTable("perfis", {
   id: serial("id").primaryKey(),
   nome: text("nome").notNull(),
-  objetivo: text("objetivo").notNull(),
-  observacoes: text("observacoes"),
-  codigo: text("codigo").notNull().unique(),
+  cor: text("cor").notNull().default("blue"),
+  objetivo: text("objetivo").notNull().default(""),
+  diasPorSemana: integer("dias_por_semana").notNull().default(3),
   criadoEm: timestamp("criado_em").notNull().defaultNow(),
 });
 
-export const treinosTable = pgTable("treinos", {
+export const treinosDiaTable = pgTable("treinos_dia", {
   id: serial("id").primaryKey(),
-  alunoId: integer("aluno_id").notNull().references(() => alunosTable.id, { onDelete: "cascade" }),
+  perfilId: integer("perfil_id").notNull().references(() => perfisTable.id, { onDelete: "cascade" }),
+  letra: text("letra").notNull(),
   nome: text("nome").notNull(),
-  ativo: boolean("ativo").notNull().default(false),
-  criadoEm: timestamp("criado_em").notNull().defaultNow(),
-});
-
-export const exerciciosTable = pgTable("exercicios", {
-  id: serial("id").primaryKey(),
-  treinoId: integer("treino_id").notNull().references(() => treinosTable.id, { onDelete: "cascade" }),
-  nome: text("nome").notNull(),
-  series: text("series").notNull(),
-  repeticoes: text("repeticoes").notNull(),
-  carga: text("carga"),
-  observacao: text("observacao"),
-  videoUrl: text("video_url"),
   ordem: integer("ordem").notNull().default(0),
 });
 
-export const conclusoesTable = pgTable("conclusoes", {
+export const exerciciosPlanTable = pgTable("exercicios_plano", {
   id: serial("id").primaryKey(),
-  exercicioId: integer("exercicio_id").notNull().references(() => exerciciosTable.id, { onDelete: "cascade" }),
+  treinoDiaId: integer("treino_dia_id").notNull().references(() => treinosDiaTable.id, { onDelete: "cascade" }),
+  nome: text("nome").notNull(),
+  series: text("series").notNull().default("3"),
+  repeticoes: text("repeticoes").notNull().default("12"),
+  carga: text("carga"),
+  imagemUrl: text("imagem_url"),
+  grupoMuscular: text("grupo_muscular"),
+  ordem: integer("ordem").notNull().default(0),
+});
+
+export const exerciciosConcluidos = pgTable("exercicios_concluidos", {
+  id: serial("id").primaryKey(),
+  perfilId: integer("perfil_id").notNull().references(() => perfisTable.id, { onDelete: "cascade" }),
+  exercicioId: integer("exercicio_id").notNull().references(() => exerciciosPlanTable.id, { onDelete: "cascade" }),
   data: date("data").notNull(),
 });
 
-export const insertAlunoSchema = createInsertSchema(alunosTable).omit({ id: true, criadoEm: true });
-export const insertTreinoSchema = createInsertSchema(treinosTable).omit({ id: true, criadoEm: true });
-export const insertExercicioSchema = createInsertSchema(exerciciosTable).omit({ id: true });
-export const insertConclusaoSchema = createInsertSchema(conclusoesTable).omit({ id: true });
+export const treinosConcluidos = pgTable("treinos_concluidos", {
+  id: serial("id").primaryKey(),
+  perfilId: integer("perfil_id").notNull().references(() => perfisTable.id, { onDelete: "cascade" }),
+  treinoDiaId: integer("treino_dia_id").notNull().references(() => treinosDiaTable.id, { onDelete: "cascade" }),
+  data: date("data").notNull(),
+});
 
-export type Aluno = typeof alunosTable.$inferSelect;
-export type InsertAluno = z.infer<typeof insertAlunoSchema>;
-export type Treino = typeof treinosTable.$inferSelect;
-export type InsertTreino = z.infer<typeof insertTreinoSchema>;
-export type Exercicio = typeof exerciciosTable.$inferSelect;
-export type InsertExercicio = z.infer<typeof insertExercicioSchema>;
-export type Conclusao = typeof conclusoesTable.$inferSelect;
+export const metasTable = pgTable("metas", {
+  id: serial("id").primaryKey(),
+  perfilId: integer("perfil_id").notNull().references(() => perfisTable.id, { onDelete: "cascade" }),
+  titulo: text("titulo").notNull(),
+  valorAtual: integer("valor_atual").notNull().default(0),
+  valorMeta: integer("valor_meta").notNull(),
+  unidade: text("unidade").notNull().default(""),
+  categoria: text("categoria").notNull().default("forca"),
+  criadoEm: timestamp("criado_em").notNull().defaultNow(),
+});
+
+export const insertPerfilSchema = createInsertSchema(perfisTable).omit({ id: true, criadoEm: true });
+export const insertTreinoDiaSchema = createInsertSchema(treinosDiaTable).omit({ id: true });
+export const insertExercicioPlanoSchema = createInsertSchema(exerciciosPlanTable).omit({ id: true });
+export const insertMetaSchema = createInsertSchema(metasTable).omit({ id: true, criadoEm: true });
+
+export type Perfil = typeof perfisTable.$inferSelect;
+export type InsertPerfil = z.infer<typeof insertPerfilSchema>;
+export type TreinoDia = typeof treinosDiaTable.$inferSelect;
+export type ExercicioPlano = typeof exerciciosPlanTable.$inferSelect;
+export type Meta = typeof metasTable.$inferSelect;

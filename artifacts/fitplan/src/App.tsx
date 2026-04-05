@@ -2,43 +2,35 @@ import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import Home from "@/pages/home";
+import PerfilHome from "@/pages/perfil-home";
+import TreinoHoje from "@/pages/treino-hoje";
+import Progresso from "@/pages/progresso";
 import NotFound from "@/pages/not-found";
-import AdminDashboard from "@/pages/admin-dashboard";
-import NovoAluno from "@/pages/novo-aluno";
-import DetalheAluno from "@/pages/detalhe-aluno";
-import TreinoAluno from "@/pages/treino-aluno";
-import Suporte from "@/pages/suporte";
 
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 30,
-      retry: 1,
-    },
-  },
+  defaultOptions: { queries: { staleTime: 1000 * 30, retry: 1 } },
 });
 
 function Router() {
   return (
     <Switch>
-      <Route path="/">
-        <Redirect to="/admin" />
+      <Route path="/" component={Home} />
+      <Route path="/perfil/:id">
+        {(p) => <PerfilHome id={Number(p.id)} />}
       </Route>
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/alunos/novo" component={NovoAluno} />
-      <Route path="/admin/alunos/:id">
-        {(params) => <DetalheAluno id={params.id} />}
+      <Route path="/perfil/:id/treino">
+        {(p) => <TreinoHoje perfilId={Number(p.id)} />}
       </Route>
-      <Route path="/treino/:codigo">
-        {(params) => <TreinoAluno codigo={params.codigo} />}
+      <Route path="/perfil/:id/progresso">
+        {(p) => <Progresso perfilId={Number(p.id)} />}
       </Route>
-      <Route path="/suporte" component={Suporte} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-function App() {
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -50,5 +42,3 @@ function App() {
     </QueryClientProvider>
   );
 }
-
-export default App;

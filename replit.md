@@ -13,14 +13,12 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
-- **API codegen**: Orval (from OpenAPI spec)
-- **Build**: esbuild (CJS bundle)
+- **Build**: esbuild (API), Vite + Tailwind v4 (frontend)
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
@@ -28,20 +26,54 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 
 ## FitPlan App
 
-**FitPlan** (`artifacts/fitplan`) — premium gym workout management web app for Brazilian personal trainers.
+**FitPlan** (`artifacts/fitplan`) — personal fitness tracking app for Kawan and his brother.
+
+### Design
+- Dark blue theme (`hsl(222,40%,5%)` background)
+- Primary: blue `#3b82f6` / blue-600 `#2563eb`
+- Glassmorphism cards, blue glow effects
+- Font: Inter (sans) + Teko (display/headings)
+- Mobile-first, max-width content container
+- Unsplash exercise images in workout cards
 
 ### Features
-- Admin dashboard with student management, activity feed, search, and stats
-- Multi-workout rotation per student (Treino A/B/C) with star/activate/delete
-- AI workout generation (`POST /api/gerar-treino`) using GPT via Replit OpenAI integration
-- Student access via unique 6-char code at `/treino/:codigo` (no login required)
-- Exercise completion tracking (per-day)
-- Support/FAQ page at `/suporte`
-- Premium dark mode design (default)
+- **Profile selection**: Two profiles (Kawan + Irmão) with color-coded gradient cards
+- **Profile dashboard**: Greeting, streak indicator, weekly day dots, today's workout CTA with progress ring, stats row, workout plan overview
+- **Workout page**: Exercise cards with Unsplash hero images, sets/reps/weight info, toggle completion checkmarks, celebration when all done
+- **Progress page**: Stats (streak, total, week), 30-day activity heatmap, goals with progress bars, achievements grid
+- **Dynamic workout plans**: 3x/week (A=Peito+Tríceps, B=Costas+Bíceps, C=Pernas+Ombros) and 5x/week (A=Peito, B=Costas, C=Ombros, D=Pernas, E=Bíceps+Tríceps)
+- **Rotation logic**: Sequential A→B→C→A based on last completed workout (not day-of-week based)
 
 ### Architecture
-- `artifacts/api-server` — Express 5 API on port 8080
-- `artifacts/fitplan` — React + Vite frontend
-- `lib/api-spec/openapi.yaml` — API contract (run codegen after changes)
-- `lib/db/src/schema/fitplan.ts` — DB schema (alunos, treinos, exercicios, conclusoes)
-- AI integration: `@workspace/integrations-openai-ai-server` (env vars auto-set by Replit)
+- `artifacts/api-server` — Express 5 API on port 8080, routed at `/api`
+  - Routes in `src/routes/perfis.ts` (WITHOUT `/api` prefix — app.ts mounts at `/api`)
+- `artifacts/fitplan` — React + Vite frontend on port 25858, base path `/`
+  - Custom hooks in `src/lib/api.ts` (no @workspace/api-client-react)
+  - Pages: home, perfil-home, treino-hoje, progresso
+- `lib/db/src/schema/fitplan.ts` — DB schema
+  - Tables: perfis, treinos_dia, exercicios_plano, exercicios_concluidos, treinos_concluidos, metas
+  - Export: `@workspace/db/schema/fitplan` (added in lib/db/package.json)
+
+### Routing (artifact proxy)
+- `/` → fitplan frontend (port 25858)
+- `/api` → api-server (port 8080)
+
+### API Routes
+- `GET /api/perfis` — list all profiles
+- `POST /api/perfis` — create profile + seed workout plan
+- `GET /api/perfis/:id` — profile with all workout days
+- `GET /api/perfis/:id/hoje` — today's workout + completion status
+- `POST /api/perfis/:id/exercicios/:exId/concluir` — mark exercise done
+- `DELETE /api/perfis/:id/exercicios/:exId/concluir` — unmark exercise
+- `POST /api/perfis/:id/treino-concluido` — mark full workout done
+- `GET /api/perfis/:id/stats` — streak, weekly count, day heatmap
+- `GET /api/perfis/:id/metas` — list goals
+- `POST /api/perfis/:id/metas` — create goal
+- `PATCH /api/metas/:id` — update goal progress
+- `DELETE /api/metas/:id` — delete goal
+
+### Profile Colors
+- blue: gradient `#1d4ed8 → #3b82f6`, glow `rgba(59,130,246,...)`
+- violet: gradient `#6d28d9 → #8b5cf6`, glow `rgba(139,92,246,...)`
+- emerald: gradient `#047857 → #10b981`, glow `rgba(16,185,129,...)`
+- rose: gradient `#be123c → #f43f5e`, glow `rgba(244,63,94,...)`
